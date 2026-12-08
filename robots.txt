@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mw6o.github.io/Ramooz-Code/sitemap.xml
