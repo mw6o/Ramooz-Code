@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>الاختبارات — Ramooz Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<main>
+  <section class="container">
+    <div class="section-head">
+      <h2>الاختبارات</h2>
+      <p>اختبر فهمك بعد الدروس</p>
+    </div>
+    <div id="quizList"></div>
+    <div id="quizActive"></div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  window.initPage = function() {
+    renderQuizList();
+  };
+
+  function renderQuizList() {
+    const list = document.getElementById('quizList');
+    list.innerHTML = window.QUIZZES.map(q => {
+      const best = Storage.data.quizScores[q.id] || 0;
+      return `
+        <div class="card mb-4">
+          <h3>${q.title}</h3>
+          <p style="margin:6px 0 12px;">${q.questions.length} أسئلة — أفضل نتيجة: ${best}/${q.questions.length}</p>
+          <button class="btn btn-primary btn-sm" onclick="startQuiz('${q.id}')">ابدأ الاختبار</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.startQuiz = function(id) {
+    const q = window.QUIZZES.find(x => x.id === id);
+    if (!q) return;
+    const el = document.getElementById('quizActive');
+    el.innerHTML = `
+      <div class="card mt-4">
+        <div class="flex" style="justify-content:space-between;">
+          <h3>${q.title}</h3>
+          <button class="btn btn-ghost btn-sm" onclick="closeQuiz()">إغلاق</button>
+        </div>
+        <form id="quizForm" onsubmit="submitQuiz(event,'${id}')">
+          ${q.questions.map((qq, i) => `
+            <div class="quiz-q">
+              <h4>${i + 1}. ${qq.q}</h4>
+              ${qq.options.map((o, oi) => `
+                <label class="quiz-option">
+                  <input type="radio" name="q${i}" value="${oi}" required>
+                  ${o}
+                </label>
+              `).join('')}
+              <div class="quiz-explanation" id="exp-${i}">${qq.explain}</div>
+            </div>
+          `).join('')}
+          <button class="btn btn-primary" type="submit">تسليم</button>
+        </form>
+      </div>
+    `;
+    el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  window.closeQuiz = function() {
+    document.getElementById('quizActive').innerHTML = '';
+  };
+
+  window.submitQuiz = function(e, id) {
+    e.preventDefault();
+    const q = window.QUIZZES.find(x => x.id === id);
+    let score = 0;
+    q.questions.forEach((qq, i) => {
+      const sel = document.querySelector(`input[name="q${i}"]:checked`);
+      const exp = document.getElementById('exp-' + i);
+      exp.classList.add('show');
+      if (sel && +sel.value === qq.correct) {
+        score++;
+        exp.style.color = 'var(--success)';
+      } else {
+        exp.style.color = 'var(--danger)';
+      }
+      document.querySelectorAll(`input[name="q${i}"]`).forEach(inp => {
+        const lab = inp.closest('.quiz-option');
+        if (+inp.value === qq.correct) lab.classList.add('correct');
+        else if (inp.checked) lab.classList.add('wrong');
+      });
+    });
+    Storage.saveQuizScore(id, score);
+    renderQuizList();
+    alert(`نتيجتك: ${score} / ${q.questions.length}\n${score === q.questions.length ? 'ممتاز! 🎉' : 'حاول مرة أخرى'}`);
+  };
+</script>
+</body>
+</html>

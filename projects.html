@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>المشاريع — Ramooz Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<main>
+  <section class="container">
+    <div class="section-head">
+      <h2>المشاريع العملية</h2>
+      <p>20 مشروعاً تطبيقياً</p>
+    </div>
+    <div class="grid grid-2" id="projectsGrid"></div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  window.initPage = function() {
+    const grid = document.getElementById('projectsGrid');
+    grid.innerHTML = window.PROJECTS.map(p => {
+      const opened = !!Storage.data.openedProjects[p.id];
+      return `
+        <div class="card">
+          <div class="badge badge-primary mb-4">${p.track}</div>
+          <h3>${p.title}</h3>
+          <p style="margin:6px 0 10px;">${p.desc}</p>
+          <details>
+            <summary style="cursor:pointer;color:var(--secondary);font-size:13px;">عرض الخطوات والكود</summary>
+            <ol style="padding-inline-start:20px;margin:8px 0;">
+              ${p.steps.map(s => '<li>' + s + '</li>').join('')}
+            </ol>
+            <pre><code>${esc(p.code)}</code></pre>
+          </details>
+          <button class="btn ${opened ? 'btn-secondary' : 'btn-primary'} btn-sm mt-4"
+                  onclick="openProject('${p.id}')">
+            ${opened ? '✓ فتحت المشروع' : 'فتح المشروع'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  };
+
+  window.openProject = function(id) {
+    Storage.markProjectOpened(id);
+    window.initPage();
+  };
+</script>
+</body>
+</html>

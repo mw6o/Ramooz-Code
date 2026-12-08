@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>القاموس — Ramooz Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<main>
+  <section class="container">
+    <div class="section-head">
+      <h2>قاموس المصطلحات</h2>
+      <p>20 مصطلحاً برمجياً</p>
+    </div>
+    <input class="search-input" id="dictSearch" placeholder="ابحث عن مصطلح..." oninput="filterDict()">
+    <div class="flex flex-wrap gap-2 mb-4" id="dictCats"></div>
+    <div class="grid grid-3" id="dictGrid"></div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  let dictCat = '';
+
+  function renderDict(items) {
+    return items.map(d => `
+      <div class="dict-item">
+        <h4>${d.ar}</h4>
+        <div class="en">${d.en}</div>
+        <p>${d.def}</p>
+        <span class="badge badge-muted" style="margin-top:8px;">${d.cat}</span>
+      </div>
+    `).join('');
+  }
+
+  window.filterDict = function() {
+    const q = document.getElementById('dictSearch').value.toLowerCase();
+    let items = window.DICTIONARY.filter(d =>
+      d.ar.toLowerCase().includes(q) ||
+      d.en.toLowerCase().includes(q) ||
+      d.def.includes(q)
+    );
+    if (dictCat) items = items.filter(d => d.cat === dictCat);
+    document.getElementById('dictGrid').innerHTML = renderDict(items);
+  };
+
+  window.setDictCat = function(c) {
+    dictCat = c;
+    window.filterDict();
+  };
+
+  window.initPage = function() {
+    const cats = [...new Set(window.DICTIONARY.map(d => d.cat))];
+    document.getElementById('dictCats').innerHTML =
+      '<button class="badge badge-primary" onclick="setDictCat(\'\')">الكل</button>' +
+      cats.map(c => `<button class="badge badge-muted" onclick="setDictCat('${c}')">${c}</button>`).join('');
+    document.getElementById('dictGrid').innerHTML = renderDict(window.DICTIONARY);
+  };
+</script>
+</body>
+</html>

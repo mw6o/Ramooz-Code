@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>تقدمي — Ramooz Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<main>
+  <section class="container" id="dashContent"></section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  window.initPage = function() {
+    const el = document.getElementById('dashContent');
+    const lessonsDone = Object.keys(Storage.data.completedLessons).length;
+    const challengesDone = Object.keys(Storage.data.completedChallenges).length;
+    const quizzesTaken = Object.keys(Storage.data.quizScores).length;
+    const projectsOpened = Object.keys(Storage.data.openedProjects).length;
+
+    const courses = Object.values(window.COURSES).map(c => {
+      const pr = Storage.getCourseProgress(c.slug);
+      return `
+        <div class="card">
+          <h3>${c.title}</h3>
+          <div class="progress-bar" style="margin:12px 0;">
+            <div class="progress-fill" style="width:${pr}%"></div>
+          </div>
+          <p style="font-size:13px;">${pr}% مكتمل</p>
+          <a href="${c.slug}.html" class="btn btn-secondary btn-sm mt-4">متابعة</a>
+        </div>
+      `;
+    }).join('');
+
+    el.innerHTML = `
+      <div class="section-head">
+        <h2>تقدمي</h2>
+        <p>بياناتك محفوظة محلياً في متصفحك فقط</p>
+      </div>
+      <div class="grid grid-4 mb-4">
+        <div class="stat-box"><div class="num">${lessonsDone}</div><div class="label">درس مكتمل</div></div>
+        <div class="stat-box"><div class="num">${challengesDone}</div><div class="label">تحدٍ منجز</div></div>
+        <div class="stat-box"><div class="num">${quizzesTaken}</div><div class="label">اختبار</div></div>
+        <div class="stat-box"><div class="num">${projectsOpened}</div><div class="label">مشروع</div></div>
+      </div>
+      <div class="grid grid-2">${courses}</div>
+      <div class="card mt-6" style="text-align:center;">
+        <h3>إعادة ضبط التقدم</h3>
+        <p style="margin:8px 0;">سيتم حذف جميع بياناتك المحلية نهائياً.</p>
+        <button class="btn btn-primary" style="background:var(--danger);" onclick="resetProgress()">
+          حذف كل التقدم
+        </button>
+      </div>
+    `;
+  };
+
+  window.resetProgress = function() {
+    if (confirm('هل أنت متأكد؟ سيتم حذف كل التقدم نهائياً.')) {
+      Storage.reset();
+      Theme.init();
+      window.initPage();
+    }
+  };
+</script>
+</body>
+</html>

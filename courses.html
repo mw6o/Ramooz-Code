@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>المسارات التعليمية — Ramooz Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<main>
+  <section class="container">
+    <div class="section-head">
+      <h2>جميع المسارات التعليمية</h2>
+      <p>اختر مسارك وابدأ رحلتك في عالم البرمجة</p>
+    </div>
+    <div class="grid grid-2" id="coursesGrid"></div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  window.initPage = function() {
+    const grid = document.getElementById('coursesGrid');
+    const list = Object.values(window.COURSES);
+    grid.innerHTML = list.map(c => {
+      const progress = Storage.getCourseProgress(c.slug);
+      const total = c.lessons.length;
+      const done = Math.round(progress * total / 100);
+      return `
+        <div class="card" style="display:flex;gap:18px;flex-wrap:wrap;">
+          <div style="width:76px;height:76px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,${c.color},color-mix(in srgb,${c.color} 70%,black));color:#fff;font-weight:800;font-size:20px;flex-shrink:0;">${c.short}</div>
+          <div style="flex:1;min-width:200px;">
+            <h3>${c.title}</h3>
+            <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">${c.desc}</p>
+            <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+            <div class="flex" style="justify-content:space-between;margin-top:8px;">
+              <span style="font-size:12px;color:var(--muted);">${progress}% (${done}/${total})</span>
+              <a href="${c.slug}.html" class="btn btn-primary btn-sm">ابدأ المسار ←</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
+</script>
+</body>
+</html>
